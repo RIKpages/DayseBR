@@ -2,7 +2,7 @@ const SUPABASE_URL = 'https://finmivasfcnnjntfaeei.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZpbm1pdmFzZmNubmpudGZhZWVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIwNzY2MTIsImV4cCI6MjEwNzY1MjYxMn0.0IURfOPO9ExLv4D2VM03ENyPIBzG2iy9xEyE1gtlFd0';
 const WHATSAPP_LOJA = '5531991096423'; // Número atual da loja; pode ser alterado pelo painel administrativo.
 const ADMIN_EMAIL = 'kazin1324@gmail.com';
-const CACHE_PRODUTOS_KEY = 'florenza_vitrine_cache_v3';
+const CACHE_PRODUTOS_KEY = 'florenza_vitrine_cache_v4';
 
 let _supabase = null;
 try {
@@ -391,7 +391,7 @@ function renderTrilho(produtos) {
         const nome = p.texto || 'Acessório Florenza';
         const precoNum = parseFloat(p.preco) || 0;
         const precoStr = p.preco ? formatarBRL(precoNum) : 'Sob consulta';
-        const imagem = p.imagem || 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=600';
+        const imagem = p.imagem || '';
         const temTamanho = p.anel_pulseira_ativo === true;
 
         const item = document.createElement('article');
@@ -422,7 +422,9 @@ function renderTrilho(produtos) {
         img.loading = idx < 4 ? 'eager' : 'lazy';
         img.onerror = () => {
             img.onerror = null;
-            img.src = 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=600';
+            img.classList.add('rail-img-unavailable');
+            img.removeAttribute('src');
+            img.alt = `Imagem indisponível: ${nome}`;
         };
         imgWrap.appendChild(img);
 
