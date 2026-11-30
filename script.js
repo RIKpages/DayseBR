@@ -486,6 +486,8 @@ function atualizarApresentacaoModelo(produto) {
     const requestId = ++heroMediaRequestId;
 
     const heroImg = document.getElementById('heroModeloImg');
+    const heroVideo = document.getElementById('heroModeloVideo');
+    const heroVideoEmpty = document.getElementById('heroModeloVideoEmpty');
     const hero3DWrap = document.getElementById('heroModelo3DWrap');
     const heroToggle3D = document.getElementById('heroModeloToggle3D');
     const tituloEl = document.getElementById('heroModeloTitulo');
@@ -496,51 +498,48 @@ function atualizarApresentacaoModelo(produto) {
     const btnCurtir = document.getElementById('btnCurtirAtivo');
     const btnComprar = document.getElementById('btnAbrirCompraAtivo');
 
-    if (hero3DWrap) {
-        hero3DWrap.innerHTML = '';
-        hero3DWrap.style.display = 'none';
+    // O palco principal da vitrine é exclusivo para vídeos curtos em loop e sem áudio.
+    // Fotos e modelos 3D continuam disponíveis na tela de compra, mas não ocupam este palco.
+    if (hero3DWrap) { hero3DWrap.replaceChildren(); hero3DWrap.style.display = 'none'; }
+    if (heroImg) heroImg.style.display = 'none';
+    if (heroToggle3D) heroToggle3D.style.display = 'none';
+    if (heroVideo) {
+        heroVideo.pause();
+        heroVideo.removeAttribute('src');
+        heroVideo.load();
+        heroVideo.hidden = true;
     }
-    if (heroImg) {
-        heroImg.loading = 'eager';
-        heroImg.decoding = 'async';
-        heroImg.fetchPriority = 'high';
-        heroImg.onerror = () => {
-            heroImg.onerror = null;
-            heroImg.src = imagemFallback;
-        };
-        heroImg.src = imagemFallback;
-        heroImg.style.display = 'block';
-    }
-    // A foto da vitrine vem da galeria de mídias, não do campo legado "imagem"
-    // (que pode conter links de anúncio/redirecionamento e não uma imagem direta).
+    if (heroVideoEmpty) heroVideoEmpty.hidden = false;
     (async () => {
         try {
-            const endpoint = `${SUPABASE_URL}/rest/v1/produto_midias?produto_id=eq.${encodeURIComponent(produto.id)}&ativo=eq.true&tipo=eq.imagem&select=url,capa,ordem&order=capa.desc,ordem.asc&limit=1`;
+            const endpoint = `${SUPABASE_URL}/rest/v1/produto_midias?produto_id=eq.${encodeURIComponent(produto.id)}&ativo=eq.true&tipo=eq.video&select=url,capa,ordem&order=capa.desc,ordem.asc`;
             const response = await fetch(endpoint, {
                 headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, Accept: 'application/json' },
                 cache: 'no-store'
             });
-            if (!response.ok) throw new Error(`Galeria HTTP ${response.status}`);
-            const rows = await response.json();
-            if (requestId !== heroMediaRequestId || !heroImg) return;
-            const foto = rows.find(row => row.capa) || rows[0];
-            const url = foto && foto.url ? foto.url : imagemFallback;
-            heroImg.onerror = () => {
-                heroImg.onerror = null;
-                heroImg.src = imagemFallback;
-            };
-            heroImg.src = url;
-        } catch (error) {
-            console.error('Não foi possível carregar a foto da vitrine:', error);
-            if (requestId === heroMediaRequestId && heroImg) {
-                heroImg.onerror = null;
-                heroImg.src = imagemFallback;
+            if (!response.ok) throw new Error(`Vídeos HTTP ${response.status}`);
+            const videos = await response.json();
+            if (requestId !== heroMediaRequestId || !heroVideo) return;
+            const principal = videos.find(item => item.capa) || videos[0];
+            if (!principal?.url) return;
+            heroVideo.src = principal.url;
+            heroVideo.muted = true;
+            heroVideo.defaultMuted = true;
+            heroVideo.loop = true;
+            heroVideo.autoplay = true;
+            heroVideo.playsInline = true;
+            heroVideo.controls = false;
+            heroVideo.hidden = false;
+            if (heroVideoEmpty) heroVideoEmpty.hidden = true;
+            heroVideo.load();
+            const playAttempt = heroVideo.play();
+            if (playAttempt && typeof playAttempt.catch === 'function') {
+                playAttempt.catch(error => console.info('Reprodução automática aguardando interação do navegador:', error));
             }
+        } catch (error) {
+            console.error('Não foi possível carregar o vídeo da vitrine:', error);
         }
     })();
-    if (heroToggle3D) {
-        heroToggle3D.style.display = produto.modelo_3d_url ? 'flex' : 'none';
-    }
 
     if (tituloEl) {
         const nome = produto.texto || 'Acessório Florenza';
