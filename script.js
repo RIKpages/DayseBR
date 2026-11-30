@@ -1550,3 +1550,29 @@ document.addEventListener('click', (event) => {
         else raf = 0;
     }
 })();
+
+
+// Borda luminosa que acompanha o cursor em superfícies de destaque.
+// Em telas touch, o efeito é desativado para evitar movimentos artificiais.
+(() => {
+    if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        document.addEventListener('pointermove', (event) => {
+            if (event.pointerType !== 'mouse') return;
+            const surface = event.target.closest('.model-hero-stage, .rail-item');
+            if (!surface) return;
+            const rect = surface.getBoundingClientRect();
+            const x = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
+            const y = Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100));
+            surface.style.setProperty('--cursor-x', x + '%');
+            surface.style.setProperty('--cursor-y', y + '%');
+            surface.classList.add('cursor-border-active');
+        }, { passive: true });
+
+        document.addEventListener('pointerout', (event) => {
+            const surface = event.target.closest('.model-hero-stage, .rail-item');
+            if (surface && (!event.relatedTarget || !surface.contains(event.relatedTarget))) {
+                surface.classList.remove('cursor-border-active');
+            }
+        }, { passive: true });
+    }
+})();
