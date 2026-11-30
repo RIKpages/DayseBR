@@ -391,7 +391,7 @@ function renderTrilho(produtos) {
         const nome = p.texto || 'Acessório Florenza';
         const precoNum = parseFloat(p.preco) || 0;
         const precoStr = p.preco ? formatarBRL(precoNum) : 'Sob consulta';
-        const imagem = p.imagem || '';
+        const imagem = p.imagem || 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=600';
         const temTamanho = p.anel_pulseira_ativo === true;
 
         const item = document.createElement('article');
@@ -423,8 +423,8 @@ function renderTrilho(produtos) {
         img.onerror = () => {
             img.onerror = null;
             img.classList.add('rail-img-unavailable');
-            img.removeAttribute('src');
-            img.alt = `Imagem indisponível: ${nome}`;
+            img.src = 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=600';
+            img.alt = `Imagem ilustrativa: ${nome}`;
         };
         imgWrap.appendChild(img);
 
