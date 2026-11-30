@@ -86,7 +86,9 @@
         <!-- Apresentação Principal do Modelo Ativo -->
         <section id="showcaseModeloAtivo" class="model-hero-stage">
             <div class="model-hero-media">
-                <img id="heroModeloImg" src="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=800" alt="Modelo Florenza">
+                <video id="heroModeloVideo" class="hero-product-video" muted autoplay loop playsinline preload="metadata" aria-label="Vídeo demonstrativo do produto"></video>
+                <div id="heroModeloVideoEmpty" class="hero-video-empty" hidden>Vídeo de apresentação em breve</div>
+                <img id="heroModeloImg" src="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=800" alt="Modelo Florenza" hidden>
                 <div id="heroModelo3DWrap" class="hero-3d-wrap" style="display: none;"></div>
                 <div id="heroModeloToggle3D" class="hero-3d-floating-controls" style="display: none;">
                     <button type="button" id="btnHeroFoto" class="btn btn-secondary btn-sm" onclick="alternarHeroModelo('foto')">📷 Foto</button>
