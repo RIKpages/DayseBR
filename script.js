@@ -446,6 +446,44 @@ function renderTrilho(produtos) {
     });
 
     trilho.appendChild(fragment);
+
+    // Complementa as miniaturas do trilho com as fotos da tabela de mídias.
+    // Isso evita depender apenas de produtos.imagem, que em alguns cadastros
+    // pode conter a imagem genérica de demonstração.
+    const railRenderId = (window.__florenzaRailRenderId || 0) + 1;
+    window.__florenzaRailRenderId = railRenderId;
+    const ids = produtos.map(p => p.id).filter(id => id !== undefined && id !== null);
+    if (ids.length) {
+        const idsQuery = ids.map(id => String(id)).join(',');
+        fetch(`${SUPABASE_URL}/rest/v1/produto_midias?produto_id=in.(${idsQuery})&ativo=eq.true&select=produto_id,tipo,url,thumbnail_url,ordem&order=ordem.asc`, {
+            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, Accept: 'application/json' },
+            cache: 'no-store'
+        }).then(response => {
+            if (!response.ok) throw new Error(`Mídias do trilho HTTP ${response.status}`);
+            return response.json();
+        }).then(rows => {
+            if (window.__florenzaRailRenderId !== railRenderId) return;
+            const porProduto = new Map();
+            rows.forEach(midia => {
+                if (midia.tipo !== 'imagem' || !midia.url) return;
+                const url = midia.thumbnail_url || midia.url;
+                if (/\.gif(?:$|[?#])/i.test(url)) return;
+                if (!porProduto.has(String(midia.produto_id))) porProduto.set(String(midia.produto_id), url);
+            });
+            produtos.forEach((produto, idx) => {
+                const url = porProduto.get(String(produto.id));
+                if (!url) return;
+                const imagemEl = trilho.querySelectorAll('.rail-item .rail-img-wrap img')[idx];
+                if (!imagemEl) return;
+                imagemEl.onerror = () => {
+                    imagemEl.onerror = null;
+                    imagemEl.src = produto.imagem || 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=600';
+                };
+                imagemEl.src = url;
+            });
+        }).catch(error => console.warn('Não foi possível atualizar as fotos do trilho:', error));
+    }
+
     atualizarApresentacaoModelo(produtos[indiceAtivo]);
     centralizarItemAtivo();
 }
