@@ -597,8 +597,8 @@ async function carregarGaleriaPublica(produto) {
     thumbs.replaceChildren();
     try {
         const url = `${SUPABASE_URL}/rest/v1/produto_midias?produto_id=eq.${encodeURIComponent(produto.id)}&ativo=eq.true&select=id,tipo,url,thumbnail_url,capa,ordem&order=capa.desc,ordem.asc`;
-        const res = await fetch(url, { headers: { apikey: SUPABASE_KEY } });
-        if (!res.ok) return;
+        const res = await fetch(url, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } });
+        if (!res.ok) throw new Error(`Galeria HTTP ${res.status}: ${await res.text()}`);
         const midias = await res.json();
         midias.forEach((midia) => {
             const button = document.createElement('button');
@@ -606,46 +606,70 @@ async function carregarGaleriaPublica(produto) {
             button.className = 'purchase-gallery-thumb';
             button.setAttribute('aria-label', midia.tipo === 'imagem' ? 'Ver foto do produto' : midia.tipo === 'video' ? 'Reproduzir vídeo do produto' : 'Abrir modelo 3D');
             if (midia.tipo === 'imagem') {
-                const img = document.createElement('img');
-                img.src = midia.thumbnail_url || midia.url;
-                img.alt = '';
-                img.loading = 'lazy';
-                button.appendChild(img);
-                button.onclick = () => mostrarMidiaCompra(midia, produto);
+                const thumb = document.createElement('img');
+                thumb.src = midia.thumbnail_url || midia.url;
+                thumb.alt = '';
+                thumb.loading = 'lazy';
+                button.appendChild(thumb);
             } else {
                 const icon = document.createElement('span');
                 icon.textContent = midia.tipo === 'video' ? '▶ Vídeo' : '◇ 3D';
                 button.appendChild(icon);
-                button.onclick = () => mostrarMidiaCompra(midia, produto);
             }
+            button.addEventListener('click', () => mostrarMidiaCompra(midia, produto));
             thumbs.appendChild(button);
         });
-        // Abre automaticamente a mídia principal no palco grande.
-        // A API já ordena a capa primeiro; se não houver capa, prioriza uma imagem.
-        if (midias.length) {
-            const principal = midias.find(m => m.capa)
-                || midias.find(m => m.tipo === 'imagem')
-                || midias[0];
-            mostrarMidiaCompra(principal, produto);
+
+        // A capa da tabela tem prioridade; na ausência dela, usa a primeira foto válida.
+        const principal = midias.find(m => m.capa && m.tipo === 'imagem')
+            || midias.find(m => m.tipo === 'imagem')
+            || midias.find(m => m.capa)
+            || midias[0];
+        if (principal) mostrarMidiaCompra(principal, produto);
+        else if (stage) {
+            const img = document.getElementById('compraImagem');
+            if (img && produto.imagem) mostrarMidiaCompra({ tipo: 'imagem', url: produto.imagem }, produto);
         }
     } catch (err) {
-        console.warn('Galeria pública indisponível:', err);
+        console.error('Erro ao carregar galeria pública:', err);
+        // Mesmo se a consulta da galeria falhar, mantém a foto cadastrada no produto visível.
+        const img = document.getElementById('compraImagem');
+        if (img && produto.imagem) mostrarMidiaCompra({ tipo: 'imagem', url: produto.imagem }, produto);
     }
 }
 
 function mostrarMidiaCompra(midia, produto) {
     const img = document.getElementById('compraImagem');
     const embed = document.getElementById('containerGetLayers');
-    if (!img || !embed) return;
+    if (!img || !embed || !midia) return;
     embed.replaceChildren();
     embed.style.display = 'none';
-    img.style.display = 'none';
+    img.onerror = () => {
+        console.error('Não foi possível carregar a imagem principal:', img.src);
+        img.alt = 'Não foi possível carregar a foto deste produto';
+        img.style.setProperty('display', 'block', 'important');
+        img.style.setProperty('visibility', 'visible', 'important');
+        img.style.setProperty('opacity', '1', 'important');
+    };
+    img.onload = () => {
+        img.style.setProperty('display', 'block', 'important');
+        img.style.setProperty('visibility', 'visible', 'important');
+        img.style.setProperty('opacity', '1', 'important');
+    };
+    img.style.removeProperty('display');
+    img.style.setProperty('width', '100%', 'important');
+    img.style.setProperty('height', '100%', 'important');
+    img.style.setProperty('object-fit', 'contain', 'important');
+    img.style.setProperty('visibility', 'visible', 'important');
+    img.style.setProperty('opacity', '1', 'important');
+
     if (midia.tipo === 'imagem') {
         img.src = midia.url;
         img.alt = produto.texto || 'Foto do produto Florenza';
-        img.style.display = 'block';
+        img.style.setProperty('display', 'block', 'important');
         return;
     }
+    img.style.setProperty('display', 'none', 'important');
     if (midia.tipo === 'video') {
         const video = document.createElement('video');
         video.src = midia.url;
