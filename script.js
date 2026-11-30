@@ -653,10 +653,11 @@ async function carregarGaleriaPublica(produto) {
             thumbs.appendChild(button);
         });
 
-        // A capa da tabela tem prioridade; na ausência dela, usa a primeira foto válida.
-        const principal = midias.find(m => m.capa && m.tipo === 'imagem')
+        // A mídia marcada como capa é a principal, inclusive quando for um modelo 3D.
+        // Só recorre à imagem quando não houver nenhuma capa definida.
+        const principal = midias.find(m => m.capa)
+            || midias.find(m => m.tipo === 'modelo_3d')
             || midias.find(m => m.tipo === 'imagem')
-            || midias.find(m => m.capa)
             || midias[0];
         if (principal) mostrarMidiaCompra(principal, produto);
         else if (stage) {
