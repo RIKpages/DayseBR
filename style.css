@@ -1670,3 +1670,20 @@ body::after {
     margin:auto; transform:none !important;
 }
 #showcaseModeloAtivo .hero-product-gif[hidden] { display:none !important; }
+
+
+/* Corrige o display:block legado que fazia a foto padrão aparecer junto do GIF.
+   O atributo hidden agora prevalece sobre todas as regras antigas do palco. */
+#showcaseModeloAtivo .model-hero-media img[hidden],
+#showcaseModeloAtivo .model-hero-media video[hidden],
+#showcaseModeloAtivo .model-hero-media [hidden] {
+    display:none !important;
+}
+#showcaseModeloAtivo #heroModeloGif:not([hidden]) {
+    display:block !important;
+    width:100%; height:100%; object-fit:contain !important;
+    object-position:center !important; padding:12px; margin:auto;
+}
+#showcaseModeloAtivo #heroModeloImg[hidden] {
+    display:none !important;
+}
