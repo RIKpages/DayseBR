@@ -25,6 +25,7 @@ let totalVendasConcluidas = 0;
 let receitaTotalAcumulada = 0;
 let usuarioAdmin = false;
 let preloaderEncerrado = false;
+let heroMediaRequestId = 0;
 
 function formatarBRL(valor) {
     const num = Number(valor) || 0;
@@ -481,7 +482,8 @@ function atualizarApresentacaoModelo(produto) {
 
     const precoNum = parseFloat(produto.preco) || 0;
     const precoAntigoNum = produto.preco_antigo ? parseFloat(produto.preco_antigo) : null;
-    const imagem = produto.imagem || 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=800';
+    const imagemFallback = 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=800';
+    const requestId = ++heroMediaRequestId;
 
     const heroImg = document.getElementById('heroModeloImg');
     const hero3DWrap = document.getElementById('heroModelo3DWrap');
@@ -502,9 +504,40 @@ function atualizarApresentacaoModelo(produto) {
         heroImg.loading = 'eager';
         heroImg.decoding = 'async';
         heroImg.fetchPriority = 'high';
-        heroImg.src = imagem;
+        heroImg.onerror = () => {
+            heroImg.onerror = null;
+            heroImg.src = imagemFallback;
+        };
+        heroImg.src = imagemFallback;
         heroImg.style.display = 'block';
     }
+    // A foto da vitrine vem da galeria de mídias, não do campo legado "imagem"
+    // (que pode conter links de anúncio/redirecionamento e não uma imagem direta).
+    (async () => {
+        try {
+            const endpoint = `${SUPABASE_URL}/rest/v1/produto_midias?produto_id=eq.${encodeURIComponent(produto.id)}&ativo=eq.true&tipo=eq.imagem&select=url,capa,ordem&order=capa.desc,ordem.asc&limit=1`;
+            const response = await fetch(endpoint, {
+                headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, Accept: 'application/json' },
+                cache: 'no-store'
+            });
+            if (!response.ok) throw new Error(`Galeria HTTP ${response.status}`);
+            const rows = await response.json();
+            if (requestId !== heroMediaRequestId || !heroImg) return;
+            const foto = rows.find(row => row.capa) || rows[0];
+            const url = foto && foto.url ? foto.url : imagemFallback;
+            heroImg.onerror = () => {
+                heroImg.onerror = null;
+                heroImg.src = imagemFallback;
+            };
+            heroImg.src = url;
+        } catch (error) {
+            console.error('Não foi possível carregar a foto da vitrine:', error);
+            if (requestId === heroMediaRequestId && heroImg) {
+                heroImg.onerror = null;
+                heroImg.src = imagemFallback;
+            }
+        }
+    })();
     if (heroToggle3D) {
         heroToggle3D.style.display = produto.modelo_3d_url ? 'flex' : 'none';
     }
