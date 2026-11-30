@@ -1591,3 +1591,44 @@ body::after {
 @media(prefers-reduced-motion:reduce) {
     .glass-particles span { animation:none; opacity:.2; }
 }
+
+
+/* Miniaturas ilustradas das embalagens para seleção visual */
+.purchase-details .size-options-row:has(#embCaixa),
+.purchase-details .size-options-row:has(#embSacola) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.purchase-details .size-options-row > div:has(#embCaixa),
+.purchase-details .size-options-row > div:has(#embSacola) { min-width:0; }
+.purchase-details label[for="embCaixa"],
+.purchase-details label[for="embSacola"] {
+    min-height:112px; flex-direction:column; gap:8px; text-align:center;
+    padding:12px 8px; font-size:.76rem; line-height:1.3;
+}
+.purchase-details label[for="embCaixa"]::before,
+.purchase-details label[for="embSacola"]::before {
+    content:""; display:block; width:43px; height:36px; position:relative;
+    border-radius:5px 5px 8px 8px; border:1px solid rgba(255,255,255,.48);
+    background:linear-gradient(145deg,#f2c7cb,#d9919b);
+    box-shadow:0 7px 14px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.6);
+}
+.purchase-details label[for="embCaixa"]::before {
+    background:linear-gradient(145deg,#f1d7da 0 47%,#d99da5 48% 100%);
+}
+.purchase-details label[for="embCaixa"]::after {
+    content:""; position:absolute; width:10px;height:10px; margin-top:-43px;
+    border:2px solid #f3d8dc; border-radius:50% 50% 0 50%; transform:rotate(45deg);
+}
+.purchase-details label[for="embSacola"]::before {
+    width:39px;height:34px;border-radius:3px 3px 6px 6px;
+    background:linear-gradient(145deg,#e7d9c5,#c3a98a);
+}
+.purchase-details label[for="embSacola"]::after {
+    content:""; position:absolute; width:17px;height:12px; margin-top:-45px;
+    border:2px solid rgba(245,232,210,.9); border-bottom:0; border-radius:12px 12px 0 0;
+}
+.purchase-details .size-option-input:checked + label[for="embCaixa"],
+.purchase-details .size-option-input:checked + label[for="embSacola"] {
+    border-color:#e6c48f; background:rgba(226,190,135,.18);
+}
+@media(max-width:700px) {
+    .purchase-details label[for="embCaixa"],.purchase-details label[for="embSacola"] { min-height:100px; }
+}
