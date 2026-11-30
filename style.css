@@ -1687,3 +1687,36 @@ body::after {
 #showcaseModeloAtivo #heroModeloImg[hidden] {
     display:none !important;
 }
+
+
+/* Mídia animada ocupa toda a área interna do palco principal */
+#showcaseModeloAtivo .model-hero-media {
+    position: relative;
+    overflow: hidden !important;
+    display: block;
+    padding: 0 !important;
+}
+#showcaseModeloAtivo #heroModeloGif:not([hidden]),
+#showcaseModeloAtivo #heroModeloVideo:not([hidden]) {
+    position: absolute;
+    inset: 0;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: cover !important;
+    object-position: center center !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0;
+    border-radius: inherit;
+    transform: none !important;
+    animation: none !important;
+    filter: none;
+}
+#showcaseModeloAtivo #heroModeloGif[hidden],
+#showcaseModeloAtivo #heroModeloVideo[hidden] {
+    display: none !important;
+}
