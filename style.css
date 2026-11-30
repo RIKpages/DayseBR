@@ -1404,3 +1404,59 @@ body::after {
 .purchase-gallery-thumb img { width: 100%; height: 100%; object-fit: cover; }
 #compraMediaStage video, #compraMediaStage model-viewer { width: 100%; height: 100%; min-height: 280px; object-fit: contain; }
 #compraMediaStage iframe { width: 100%; height: 100%; min-height: 280px; border: 0; }
+
+
+
+/* Reflexo de borda guiado pelo cursor — desktop */
+.model-hero-stage, .rail-item {
+    position: relative;
+    isolation: isolate;
+}
+.model-hero-stage::after, .rail-item::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: radial-gradient(
+        230px circle at var(--cursor-x, 50%) var(--cursor-y, 50%),
+        rgba(239, 199, 128, .95),
+        rgba(194, 151, 88, .34) 38%,
+        transparent 72%
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity .22s ease;
+}
+.model-hero-stage.cursor-border-active::after,
+.rail-item.cursor-border-active::after {
+    opacity: 1;
+}
+.model-hero-stage, .rail-item {
+    transition: border-color .22s ease, box-shadow .22s ease;
+}
+.model-hero-stage.cursor-border-active {
+    border-color: rgba(239, 199, 128, .48);
+    box-shadow: 0 16px 38px rgba(0,0,0,.22), 0 0 24px rgba(194,151,88,.08);
+}
+.rail-item.cursor-border-active {
+    border-color: rgba(239, 199, 128, .72);
+}
+
+/* Touch: sem seguir o dedo; mantém apenas um contorno discreto ao tocar/selecionar. */
+@media (hover: none), (pointer: coarse) {
+    .model-hero-stage::after, .rail-item::after { display: none; }
+    .model-hero-stage, .rail-item { transition: border-color .2s ease, box-shadow .2s ease; }
+    .rail-item:active, .rail-item.is-active {
+        border-color: rgba(239, 199, 128, .7);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .model-hero-stage, .rail-item, .model-hero-stage::after, .rail-item::after {
+        transition: none !important;
+    }
+}
