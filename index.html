@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Florenza Bijouterias | Apresentação & Coleção</title>
-    <link rel="stylesheet" href="./style.css?v=20261129-cursor-border-fix">
+    <link rel="stylesheet" href="./style.css?v=20261130-glass-editorial-design">
 </head>
 <body>
 
@@ -123,8 +123,17 @@
 
     <!-- Palco 2: Tela de Personalização & Compra -->
     <section id="stageCompra" class="stage-purchase" style="display: none;">
-        <div class="purchase-container">
+        <div class="purchase-container florenza-glass-scene">
+            <div class="glass-particles" aria-hidden="true">
+                <span>✦</span><span>✧</span><span>❀</span><span>✦</span><span>◇</span><span>✧</span><span>❀</span><span>✦</span><span>◇</span>
+            </div>
             <button type="button" class="btn btn-outline back-rail-btn" onclick="voltarAoTrilho()">← Voltar à Apresentação</button>
+            <aside class="purchase-editorial">
+                <span class="editorial-kicker">FLORENZA · FEITO PARA ENCANTAR</span>
+                <h3>Pequenos detalhes.<br><em>Grandes histórias.</em></h3>
+                <p>Uma peça escolhida por você, preparada com carinho e apresentada em uma embalagem especial.</p>
+                <span class="editorial-signature">SEU BRILHO, SUA ESSÊNCIA.</span>
+            </aside>
 
             <div class="purchase-split">
                 <div class="purchase-media">
@@ -140,13 +149,7 @@
                 </div>
 
                 <div class="purchase-details">
-                    <span class="section-tag">CAIXINHAS · SACOLAS · CORES</span>
-                    <h2 id="compraTitulo">Acessório</h2>
-                    <div class="price-container">
-                        <span id="compraPreco" class="card-price">R$ 0,00</span>
-                        <span id="compraPrecoAntigo" class="card-old-price"></span>
-                    </div>
-
+                    <span class="section-tag">PERSONALIZE SUA EXPERIÊNCIA</span>
                     <div class="customization-box">
                         <div class="option-group">
                             <label>Tipo de Embalagem</label>
@@ -215,6 +218,14 @@
                             Adicionar à Sacola
                         </button>
                     </div>
+                </div>
+            </div>
+            <div class="purchase-title-float">
+                <span class="purchase-title-eyebrow">A ESCOLHA PERFEITA</span>
+                <h2 id="compraTitulo">Acessório</h2>
+                <div class="price-container">
+                    <span id="compraPreco" class="card-price">R$ 0,00</span>
+                    <span id="compraPrecoAntigo" class="card-old-price"></span>
                 </div>
             </div>
         </div>
@@ -372,7 +383,7 @@
     <!-- O SDK é assíncrono: sua indisponibilidade não deve atrasar o script local. -->
     <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-    <script src="./script.js?v=20261129-cursor-border-fix" defer></script>
+    <script src="./script.js?v=20261130-glass-editorial-design" defer></script>
     <!-- Fallback independente: fecha o preloader mesmo se script.js falhar ou retornar 404. -->
     <script>
       (function () {
