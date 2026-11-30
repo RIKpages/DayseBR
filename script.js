@@ -1552,27 +1552,36 @@ document.addEventListener('click', (event) => {
 })();
 
 
-// Borda luminosa que acompanha o cursor em superfícies de destaque.
-// Em telas touch, o efeito é desativado para evitar movimentos artificiais.
+// Borda luminosa que acompanha o cursor — delegação robusta para cards dinâmicos.
 (() => {
-    if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-        document.addEventListener('pointermove', (event) => {
-            if (event.pointerType !== 'mouse') return;
-            const surface = event.target.closest('.model-hero-stage, .rail-item');
-            if (!surface) return;
-            const rect = surface.getBoundingClientRect();
-            const x = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
-            const y = Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100));
-            surface.style.setProperty('--cursor-x', x + '%');
-            surface.style.setProperty('--cursor-y', y + '%');
-            surface.classList.add('cursor-border-active');
-        }, { passive: true });
-
-        document.addEventListener('pointerout', (event) => {
-            const surface = event.target.closest('.model-hero-stage, .rail-item');
-            if (surface && (!event.relatedTarget || !surface.contains(event.relatedTarget))) {
-                surface.classList.remove('cursor-border-active');
-            }
-        }, { passive: true });
-    }
+    const selector = '.model-hero-stage, .rail-item';
+    const isFinePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (!isFinePointer) return;
+    let activeSurface = null;
+    const getSurface = (target) => {
+        const element = target && target.nodeType === 1 ? target : target && target.parentElement;
+        return element && typeof element.closest === 'function' ? element.closest(selector) : null;
+    };
+    const update = (event) => {
+        if (event.pointerType && event.pointerType !== 'mouse') return;
+        const surface = getSurface(event.target);
+        if (!surface) {
+            if (activeSurface) activeSurface.classList.remove('cursor-border-active');
+            activeSurface = null;
+            return;
+        }
+        if (activeSurface && activeSurface !== surface) activeSurface.classList.remove('cursor-border-active');
+        activeSurface = surface;
+        const rect = surface.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        surface.style.setProperty('--cursor-x', ((event.clientX - rect.left) / rect.width * 100) + '%');
+        surface.style.setProperty('--cursor-y', ((event.clientY - rect.top) / rect.height * 100) + '%');
+        surface.classList.add('cursor-border-active');
+    };
+    document.addEventListener('pointermove', update, { passive: true });
+    document.addEventListener('mousemove', update, { passive: true });
+    document.addEventListener('pointerleave', () => {
+        if (activeSurface) activeSurface.classList.remove('cursor-border-active');
+        activeSurface = null;
+    });
 })();
