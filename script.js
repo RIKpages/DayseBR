@@ -499,11 +499,16 @@ function atualizarApresentacaoModelo(produto) {
     const btnCurtir = document.getElementById('btnCurtirAtivo');
     const btnComprar = document.getElementById('btnAbrirCompraAtivo');
 
-    // O palco aceita GIFs cadastrados como imagem e vídeos cadastrados como vídeo.
+    // A vitrine principal usa o GIF do cadastro de mídias, sem alterar a galeria
+    // da tela de compra (onde foto e modelo 3D continuam independentes).
     if (hero3DWrap) { hero3DWrap.replaceChildren(); hero3DWrap.style.display = 'none'; }
-    if (heroImg) heroImg.style.display = 'none';
+    if (heroImg) heroImg.hidden = true;
     if (heroToggle3D) heroToggle3D.style.display = 'none';
-    if (heroGif) { heroGif.hidden = true; heroGif.removeAttribute('src'); }
+    if (heroGif) {
+        heroGif.hidden = true;
+        heroGif.removeAttribute('src');
+        heroGif.alt = `Animação de apresentação: ${produto.texto || 'produto Florenza'}`;
+    }
     if (heroVideo) {
         heroVideo.pause();
         heroVideo.removeAttribute('src');
@@ -511,6 +516,7 @@ function atualizarApresentacaoModelo(produto) {
         heroVideo.hidden = true;
     }
     if (heroVideoEmpty) heroVideoEmpty.hidden = false;
+
     (async () => {
         try {
             const endpoint = `${SUPABASE_URL}/rest/v1/produto_midias?produto_id=eq.${encodeURIComponent(produto.id)}&ativo=eq.true&select=url,tipo,capa,ordem&order=capa.desc,ordem.asc`;
@@ -521,13 +527,26 @@ function atualizarApresentacaoModelo(produto) {
             if (!response.ok) throw new Error(`Mídias HTTP ${response.status}`);
             const rows = await response.json();
             if (requestId !== heroMediaRequestId) return;
-            const gif = rows.find(item => /\.gif(?:$|[?#])/i.test(item.url || ''));
+
+            // Reconhece GIF pelo endereço, independentemente do campo "tipo"
+            // (no cadastro atual ele está classificado como imagem).
+            const gif = rows.find(item => item.url && /\.gif(?:$|[?#])/i.test(item.url));
             const video = rows.find(item => item.tipo === 'video' && item.url);
-            if (gif?.url && heroGif) {
+
+            if (gif && heroGif) {
+                heroGif.onload = () => {
+                    if (requestId !== heroMediaRequestId) return;
+                    heroGif.hidden = false;
+                    if (heroVideoEmpty) heroVideoEmpty.hidden = true;
+                };
+                heroGif.onerror = () => {
+                    if (requestId !== heroMediaRequestId) return;
+                    heroGif.hidden = true;
+                    if (heroVideoEmpty) heroVideoEmpty.hidden = false;
+                    console.error('Falha ao carregar o GIF da apresentação:', gif.url);
+                };
                 heroGif.src = gif.url;
-                heroGif.hidden = false;
-                if (heroVideoEmpty) heroVideoEmpty.hidden = true;
-            } else if (video?.url && heroVideo) {
+            } else if (video && heroVideo) {
                 heroVideo.src = video.url;
                 heroVideo.muted = true;
                 heroVideo.defaultMuted = true;
