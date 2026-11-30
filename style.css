@@ -1632,3 +1632,21 @@ body::after {
 @media(max-width:700px) {
     .purchase-details label[for="embCaixa"],.purchase-details label[for="embSacola"] { min-height:100px; }
 }
+
+/* Palco principal exclusivo para vídeos demonstrativos sem áudio */
+.model-hero-media { overflow:hidden; }
+.hero-product-video {
+    display:block; width:100%; height:100%; min-height:260px;
+    object-fit:contain; border-radius:inherit; background:transparent;
+}
+.hero-product-video[hidden] { display:none !important; }
+.hero-video-empty {
+    width:100%; height:100%; min-height:260px; display:grid; place-items:center;
+    padding:24px; text-align:center; color:rgba(245,240,230,.68);
+    font-size:.9rem; letter-spacing:.08em; text-transform:uppercase;
+    background:radial-gradient(ellipse at center,rgba(30,126,94,.18),transparent 68%);
+}
+.hero-video-empty[hidden] { display:none !important; }
+@media(max-width:700px) {
+    .hero-product-video,.hero-video-empty { min-height:220px; }
+}
