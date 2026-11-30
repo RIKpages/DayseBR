@@ -486,6 +486,7 @@ function atualizarApresentacaoModelo(produto) {
     const requestId = ++heroMediaRequestId;
 
     const heroImg = document.getElementById('heroModeloImg');
+    const heroGif = document.getElementById('heroModeloGif');
     const heroVideo = document.getElementById('heroModeloVideo');
     const heroVideoEmpty = document.getElementById('heroModeloVideoEmpty');
     const hero3DWrap = document.getElementById('heroModelo3DWrap');
@@ -498,11 +499,11 @@ function atualizarApresentacaoModelo(produto) {
     const btnCurtir = document.getElementById('btnCurtirAtivo');
     const btnComprar = document.getElementById('btnAbrirCompraAtivo');
 
-    // O palco principal da vitrine é exclusivo para vídeos curtos em loop e sem áudio.
-    // Fotos e modelos 3D continuam disponíveis na tela de compra, mas não ocupam este palco.
+    // O palco aceita GIFs cadastrados como imagem e vídeos cadastrados como vídeo.
     if (hero3DWrap) { hero3DWrap.replaceChildren(); hero3DWrap.style.display = 'none'; }
     if (heroImg) heroImg.style.display = 'none';
     if (heroToggle3D) heroToggle3D.style.display = 'none';
+    if (heroGif) { heroGif.hidden = true; heroGif.removeAttribute('src'); }
     if (heroVideo) {
         heroVideo.pause();
         heroVideo.removeAttribute('src');
@@ -512,32 +513,36 @@ function atualizarApresentacaoModelo(produto) {
     if (heroVideoEmpty) heroVideoEmpty.hidden = false;
     (async () => {
         try {
-            const endpoint = `${SUPABASE_URL}/rest/v1/produto_midias?produto_id=eq.${encodeURIComponent(produto.id)}&ativo=eq.true&tipo=eq.video&select=url,capa,ordem&order=capa.desc,ordem.asc`;
+            const endpoint = `${SUPABASE_URL}/rest/v1/produto_midias?produto_id=eq.${encodeURIComponent(produto.id)}&ativo=eq.true&select=url,tipo,capa,ordem&order=capa.desc,ordem.asc`;
             const response = await fetch(endpoint, {
                 headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, Accept: 'application/json' },
                 cache: 'no-store'
             });
-            if (!response.ok) throw new Error(`Vídeos HTTP ${response.status}`);
-            const videos = await response.json();
-            if (requestId !== heroMediaRequestId || !heroVideo) return;
-            const principal = videos.find(item => item.capa) || videos[0];
-            if (!principal?.url) return;
-            heroVideo.src = principal.url;
-            heroVideo.muted = true;
-            heroVideo.defaultMuted = true;
-            heroVideo.loop = true;
-            heroVideo.autoplay = true;
-            heroVideo.playsInline = true;
-            heroVideo.controls = false;
-            heroVideo.hidden = false;
-            if (heroVideoEmpty) heroVideoEmpty.hidden = true;
-            heroVideo.load();
-            const playAttempt = heroVideo.play();
-            if (playAttempt && typeof playAttempt.catch === 'function') {
-                playAttempt.catch(error => console.info('Reprodução automática aguardando interação do navegador:', error));
+            if (!response.ok) throw new Error(`Mídias HTTP ${response.status}`);
+            const rows = await response.json();
+            if (requestId !== heroMediaRequestId) return;
+            const gif = rows.find(item => /\.gif(?:$|[?#])/i.test(item.url || ''));
+            const video = rows.find(item => item.tipo === 'video' && item.url);
+            if (gif?.url && heroGif) {
+                heroGif.src = gif.url;
+                heroGif.hidden = false;
+                if (heroVideoEmpty) heroVideoEmpty.hidden = true;
+            } else if (video?.url && heroVideo) {
+                heroVideo.src = video.url;
+                heroVideo.muted = true;
+                heroVideo.defaultMuted = true;
+                heroVideo.loop = true;
+                heroVideo.autoplay = true;
+                heroVideo.playsInline = true;
+                heroVideo.controls = false;
+                heroVideo.hidden = false;
+                if (heroVideoEmpty) heroVideoEmpty.hidden = true;
+                heroVideo.load();
+                const playAttempt = heroVideo.play();
+                if (playAttempt?.catch) playAttempt.catch(error => console.info('Reprodução automática aguardando interação:', error));
             }
         } catch (error) {
-            console.error('Não foi possível carregar o vídeo da vitrine:', error);
+            console.error('Não foi possível carregar a animação da vitrine:', error);
         }
     })();
 
